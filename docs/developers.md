@@ -169,7 +169,7 @@ Gzipped JSON, one file per day; format in [archive.md](archive.md). The archive 
 
 ## Licences and credit
 
-The code is AGPL-3.0. The data keeps each source's licence. Every source below allows
+The code is MIT. The data keeps each source's licence. Every source below allows
 reuse, commercial use included, as long as you credit it where its licence asks. When you
 show or redistribute an operator's trains, credit it, for example in your app's footer or
 about page:

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Open train data for rail passes (Interrail first), built on SNCF open data and served as static JSON.",
-  "license": "AGPL-3.0-only",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",

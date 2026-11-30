@@ -11,8 +11,8 @@ info:
     Guide, examples, licences and the stability promise: docs/developers.md.
     The timetable files use the compact snapshot format (CompactSnapshot below).
   license:
-    name: AGPL-3.0-only (code). Data keeps each source's licence, see docs/developers.md.
-    identifier: AGPL-3.0-only
+    name: MIT (code). Data keeps each source's licence, see docs/developers.md.
+    identifier: MIT
   contact:
     url: https://github.com/offware-apps/train-api/issues
 servers:

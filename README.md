@@ -70,4 +70,4 @@ DELFI e.V. / gtfs.de (CC BY 4.0), Trenitalia via the Italian NAP and Clément De
 (CC BY 4.0), opentransportdata.swiss, Entur (NLOD), Fintraffic / digitraffic.fi (CC BY 4.0),
 National Transport Authority (CC BY 4.0), Samtrafiken (CC0), contains information of
 Network Rail Infrastructure Limited.
-Code: AGPL-3.0.
+Code: MIT.
