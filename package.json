@@ -2,7 +2,7 @@
   "name": "train-api",
   "version": "0.1.0",
   "private": true,
-  "description": "Open train data for rail passes (Interrail first), built on SNCF open data and served as static JSON.",
+  "description": "Open train data for rail passes, available as static JSON, a journey search API and MCP tools.",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -10,6 +10,11 @@
     "test": "vitest run",
     "fetch": "tsx scripts/fetch.ts",
     "build:api": "tsx scripts/build-api.ts",
+    "import:v1": "tsx scripts/import-v1.ts",
+    "search": "tsx scripts/search.ts",
+    "start": "tsx src/server.ts",
+    "mcp": "tsx src/mcp.ts",
+    "probe:europe": "tsx scripts/probe-europe.ts",
     "check": "npm run typecheck && npm test"
   },
   "devDependencies": {
@@ -17,5 +22,9 @@
     "tsx": "^4.19.2",
     "typescript": "^5.6.3",
     "vitest": "^2.1.8"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
   }
 }

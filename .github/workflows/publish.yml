@@ -30,7 +30,7 @@ jobs:
       - run: npm ci
       - run: npm run fetch
         env:
-          # Feeds behind a free sign-up; each is left out while its secret isn't set.
+          # Optional direct feeds. Public downloads also work without these.
           TRAFIKLAB_KEY: ${{ secrets.TRAFIKLAB_KEY }}
           NETWORK_RAIL_EMAIL: ${{ secrets.NETWORK_RAIL_EMAIL }}
           NETWORK_RAIL_PASSWORD: ${{ secrets.NETWORK_RAIL_PASSWORD }}

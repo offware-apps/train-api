@@ -12,15 +12,18 @@ API per operator, built from each operator's own open timetable:
 | `nl` | Dutch national timetable via OVapi (GTFS): international and Intercity trains | CC0 | Interrail |
 | `de` | DELFI via gtfs.de (GTFS): German long-distance trains (ICE, IC, EC…) | CC BY 4.0 | Interrail |
 | `it` | Trenitalia via Italy's National Access Point, converted to GTFS by [deryclem/trenitalia-gtfs](https://github.com/deryclem/trenitalia-gtfs) | CC BY 4.0 | Interrail |
-| `ch` | opentransportdata.swiss (GTFS): Swiss long-distance trains, IR and RE between their stations | free use, source cited | Interrail |
+| `ch` | [Swiss national timetable](https://opentransportdata.swiss/en/cookbook/timetable-cookbook/), long-distance trains, IR and RE | free use, source cited | Interrail |
 | `no` | Entur (GTFS): Vy, Go-Ahead and SJ trains in Norway | NLOD | Interrail |
 | `fi` | Fintraffic / digitraffic.fi (GTFS): VR long-distance trains | CC BY 4.0 | Interrail |
 | `ie` | National Transport Authority (GTFS): Irish Rail, without the DART | CC BY 4.0 | Interrail |
-| `se` | Samtrafiken via Trafiklab, GTFS Sverige 2: long-distance trains, regional between their stations. Needs `TRAFIKLAB_KEY` | CC0 | Interrail |
-| `gb` | Network Rail open data SCHEDULE feed: express trains and sleepers. Needs `NETWORK_RAIL_EMAIL` and `NETWORK_RAIL_PASSWORD` | Network Rail licence (attribution) | Interrail |
+| `se` | [GTFS Sverige 2](https://mobilitydatabase.org/feeds/gtfs/mdb-2661) from Samtrafiken, long-distance, night and regional trains | CC0 | Interrail |
+| `gb` | [GB Transit](https://planarnetwork.github.io/gb-transit/) national rail timetable or Network Rail SCHEDULE | [Source licences](docs/developers.md) | Interrail |
 
-`se` and `gb` come from feeds behind a free sign-up: the publish workflow reads the keys
-from repository secrets and leaves an operator out while its secret isn't set.
+Run `npm run fetch -- gb ch se` to refresh these three sources without an account.
+The [Swiss reader](src/operators/ch.ts) selects the timetable year automatically.
+With `TRAFIKLAB_KEY`, the [downloader](scripts/fetch.ts) tries Trafiklab first.
+With `NETWORK_RAIL_EMAIL` and `NETWORK_RAIL_PASSWORD`, it tries Network Rail first.
+Both fall back to the public downloads above.
 
 The SNCF part is built on top of [MAX-Finder](https://github.com/offware-apps/MAX-Finder):
 the same feed, without MAX-Finder's "free MAX seat only" filter, so every train an
@@ -36,13 +39,23 @@ Free, no key, CORS open, refreshed daily: start with the [developer guide](docs/
 (endpoints, JS and Python examples, licences and credits, stability promise) and the
 [OpenAPI spec](docs/openapi.yaml).
 
+## Search journeys
+
+[Journey search](docs/developers.md#journey-search) runs in a browser, on the
+command line, over HTTP or as a [read-only MCP server](mcp.example.json).
+Search cities and stations, find connections and explore reachable towns.
+Interrail results show scheduled trains. Check pass-holder seats with the
+operator before you travel.
+
 ## How it works
 
 1. `npm run fetch` downloads every source to `data/raw/`: the SNCF `tgvmax` feed (every
    TGV INOUI and Intercités train for ~30 days) and each GTFS operator's zip, unzipped.
 2. `npm run build:api` maps it to the [open train format](docs/format.md) and writes the
    static API to `public/v1/` in the compact snapshot format: each service is stored once
-   with the dates it runs, about 20x smaller than the raw rows.
+   with the dates it runs, about 20x smaller than the raw rows. It also writes trip bundles
+   to `public/v2/` (preview): each train's whole run once, with the stations' coordinates,
+   one file per operator to download and search offline.
 3. The **Publish API** workflow does both daily and deploys `public/` to GitHub Pages.
    There is no server and no cost.
 

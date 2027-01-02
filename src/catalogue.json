@@ -1,0 +1,610 @@
+{
+  "version": 1,
+  "checked": "2027-01-01",
+  "northernIreland": [
+    "2634095", "2634743", "2634768", "2636113", "2636271", "2636744", "2637809", "2638800", "2639106", "2639116",
+    "2639621", "2639653", "2639991", "2640004", "2640059", "2640078", "2640084", "2640085", "2640967", "2641511",
+    "2641515", "2641517", "2641519", "2641520", "2641581", "2641693", "2642077", "2642349", "2642376", "2642511",
+    "2643205", "2643208", "2643211", "2643734", "2643736", "2644400", "2644411", "2644501", "2644787", "2644849",
+    "2645329", "2645555", "2645613", "2645660", "2645917", "2645943", "2646029", "2646670", "2646890", "2647905",
+    "2647957", "2648529", "2648538", "2648669", "2648803", "2649347", "2649398", "2649984", "2650184", "2650709",
+    "2650726", "2650729", "2650739", "2650749", "2650976", "2650977", "2651013", "2651023", "2651131", "2651133",
+    "2651198", "2651676", "2651732", "2651738", "2651804", "2651864", "2651876", "2652417", "2652445", "2652505",
+    "2652586", "2652703", "2653534", "2653554", "2653558", "2653594", "2653595", "2653656", "2653680", "2653710",
+    "2653712", "2654175", "2654515", "2655974", "2655984", "2656396", "2656407", "2656465", "2656483", "2656488",
+    "2656490", "2656493", "2656500", "2656509", "2656512", "2656528", "2656531", "2656557", "2656787", "2657060",
+    "2657182", "2657255", "2657295", "2657297", "2657634", "3345440", "6695976", "8449353", "11776668"
+  ],
+  "passes": [
+    {
+      "id": "interrail",
+      "name": "Interrail Global Pass",
+      "countries": [
+        "AT",
+        "BE",
+        "BA",
+        "BG",
+        "HR",
+        "CZ",
+        "DK",
+        "EE",
+        "FI",
+        "FR",
+        "DE",
+        "GB",
+        "GR",
+        "HU",
+        "IE",
+        "IT",
+        "LV",
+        "LT",
+        "LU",
+        "ME",
+        "NL",
+        "MK",
+        "NO",
+        "PL",
+        "PT",
+        "RO",
+        "RS",
+        "SK",
+        "SI",
+        "ES",
+        "SE",
+        "CH",
+        "TR"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/global-pass",
+      "terms": "For European residents. Participating trains across 33 countries. Home travel is limited to outbound and inbound journeys. Some reservations cost extra.",
+      "fr": "Pour les résidents européens. Trains participants dans 33 pays. Dans le pays de résidence, un aller et un retour seulement. Certaines réservations sont payantes.",
+      "planner": "interrail"
+    },
+    {
+      "id": "deutschlandticket",
+      "name": "Deutschlandticket",
+      "countries": [
+        "DE"
+      ],
+      "kind": "subscription",
+      "source": "https://int.bahn.de/en/offers/regional/deutschland-ticket/",
+      "terms": "Local and regional transport. Generally excludes ICE, IC and EC. Renews monthly. Check the cancellation deadline.",
+      "fr": "Transports locaux et régionaux. ICE, IC et EC généralement exclus. Reconduction mensuelle. Vérifiez le délai de résiliation.",
+      "eur": 66.8,
+      "period": "month"
+    },
+    {
+      "id": "italia-in-tour",
+      "name": "Italia in Tour 3",
+      "countries": [
+        "IT"
+      ],
+      "kind": "pass",
+      "source": "https://www.trenitalia.com/en/offers/italia-in-tour.html",
+      "terms": "Three consecutive days on eligible Trenitalia and Tper regional trains, second class. Excludes high speed, Lombardy, Cinque Terre and other routes.",
+      "fr": "Trois jours consécutifs en seconde sur les trains régionaux Trenitalia et Tper éligibles. Grande vitesse, Lombardie, Cinque Terre et autres lignes exclues.",
+      "eur": 39,
+      "period": "threeDays"
+    },
+    {
+      "id": "swiss-travel-pass",
+      "name": "Swiss Travel Pass",
+      "countries": [
+        "CH"
+      ],
+      "kind": "pass",
+      "source": "https://www.sbb.ch/en/offers/swiss-travel-pass",
+      "terms": "For visitors living outside Switzerland and Liechtenstein. Trains, buses and boats. Check mountain routes and reservations.",
+      "fr": "Pour les visiteurs résidant hors de Suisse et du Liechtenstein. Trains, bus et bateaux. Vérifiez les lignes de montagne et les réservations."
+    },
+    {
+      "id": "max-jeune",
+      "name": "MAX JEUNE",
+      "countries": [
+        "FR"
+      ],
+      "kind": "subscription",
+      "source": "https://www.sncf-connect.com/catalogue/description/max-jeune",
+      "terms": "Ages 16–27. Selected SNCF trains with a reservation, subject to quotas. Annual contract with early cancellation conditions.",
+      "fr": "16–27 ans. Trains SNCF éligibles sur réservation, selon les quotas. Contrat annuel avec conditions de résiliation anticipée.",
+      "planner": "jeune",
+      "eur": 79,
+      "period": "month"
+    },
+    {
+      "id": "bahncard-25",
+      "name": "BahnCard 25",
+      "countries": [
+        "DE"
+      ],
+      "kind": "discount",
+      "source": "https://int.bahn.de/en/offers/bahncard/bahncard25/bahncard-25",
+      "terms": "25% off eligible DB long-distance fares. Second-class card. Buy a ticket for every trip and check renewal terms.",
+      "fr": "25 % sur les tarifs grandes lignes DB éligibles. Carte seconde classe. Achetez un billet par trajet et vérifiez le renouvellement.",
+      "eur": 62.9,
+      "period": "year",
+      "discount": 25
+    },
+    {
+      "id": "klimaticket-o",
+      "name": "KlimaTicket Ö",
+      "countries": [
+        "AT"
+      ],
+      "kind": "subscription",
+      "source": "https://www.klimaticket.at/en/home/",
+      "terms": "Annual travel on participating Austrian public transport networks. Standard adult rate. Check exclusions and seat reservations.",
+      "fr": "Un an sur les réseaux autrichiens participants. Tarif adulte standard. Vérifiez les exclusions et les réservations.",
+      "eur": 1400,
+      "period": "year"
+    },
+    {
+      "id": "green-rail-pass",
+      "name": "Green Rail Pass",
+      "countries": [
+        "PT"
+      ],
+      "kind": "pass",
+      "source": "https://www.cp.pt/info/en/w/green-rail-pass",
+      "terms": "For EU citizens or residents of Portugal. Selected CP services. Intercidades requires a reservation. Check local exclusions.",
+      "fr": "Citoyens de l’UE ou résidents du Portugal. Services CP éligibles. Réservation obligatoire sur Intercidades. Vérifiez les exclusions locales.",
+      "eur": 20,
+      "period": "thirtyDays"
+    },
+    {
+      "id": "dal-voordeel",
+      "name": "NS Flex Dal Voordeel",
+      "countries": [
+        "NL"
+      ],
+      "kind": "discount",
+      "source": "https://www.ns.nl/abonnementen/dal-voordeel",
+      "terms": "40% off eligible off-peak journeys, weekends and public holidays. Check-in time matters. You still pay for each ride.",
+      "fr": "40 % sur les trajets éligibles en heures creuses, les week-ends et jours fériés. L’heure de validation compte. Chaque trajet reste payant.",
+      "discount": 40,
+      "period": "month"
+    },
+    {
+      "id": "spain-rail-pass",
+      "name": "Spain Rail Pass",
+      "countries": [
+        "ES"
+      ],
+      "kind": "pass",
+      "source": "https://www.renfe.com/es/en/travel/prepare-your-trip/abonos-ave-y-largadistancia/spain-rail-pass",
+      "terms": "For visitors living outside Spain. Choose a bundle of journeys on eligible Renfe trains. Validate each journey before boarding.",
+      "fr": "Pour les visiteurs résidant hors d’Espagne. Forfait de trajets sur les trains Renfe éligibles. Validez chaque trajet avant le départ."
+    },
+    {
+      "id": "britrail",
+      "name": "BritRail Pass",
+      "countries": [
+        "GB"
+      ],
+      "kind": "pass",
+      "source": "https://www.britrail.com/britrail-passes/eligibility-conditions-of-use/",
+      "terms": "For non-UK residents. Six-month residency rule. National Rail services in Great Britain. Excludes Eurostar and London Underground.",
+      "fr": "Pour les non-résidents britanniques. Règle des six mois. National Rail en Grande-Bretagne. Eurostar et métro de Londres exclus."
+    },
+    {
+      "id": "vorteilscard",
+      "name": "Vorteilscard Classic",
+      "countries": [
+        "AT"
+      ],
+      "kind": "discount",
+      "source": "https://www.oebb.at/de/tickets-kundenkarten/kundenkarten/vorteilscard",
+      "terms": "50% off ÖBB standard tickets. Buy a discounted ticket for each trip. Check eligible fares.",
+      "fr": "50 % sur les billets standard ÖBB. Achetez un billet réduit pour chaque trajet. Vérifiez les tarifs éligibles.",
+      "eur": 76,
+      "period": "year",
+      "discount": 50
+    },
+    {
+      "id": "max-senior",
+      "name": "MAX SENIOR",
+      "countries": [
+        "FR"
+      ],
+      "kind": "subscription",
+      "source": "https://www.sncf-connect.com/catalogue/description/max-senior",
+      "terms": "Ages 60+. Annual contract with early cancellation conditions. The planner uses MAX JEUNE data. Confirm eligible days and quotas with SNCF.",
+      "fr": "Dès 60 ans. Contrat annuel avec conditions de résiliation anticipée. Les horaires proviennent de MAX JEUNE. Confirmez les jours et quotas avec la SNCF.",
+      "planner": "senior",
+      "eur": 79,
+      "period": "month"
+    },
+    {
+      "id": "avantage-adulte",
+      "name": "Carte Avantage Adulte",
+      "countries": [
+        "FR"
+      ],
+      "kind": "discount",
+      "source": "https://www.sncf-connect.com/catalogue/description/carte-avantage-adulte",
+      "terms": "Ages 27–59. 30% off eligible SNCF fares. Weekend or accompanying child conditions apply.",
+      "fr": "27–59 ans. 30 % sur les tarifs SNCF éligibles. Conditions de week-end ou de voyage avec un enfant.",
+      "eur": 49,
+      "period": "year",
+      "discount": 30
+    },
+    {
+      "id": "eurail",
+      "name": "Eurail Global Pass",
+      "countries": [
+        "AT",
+        "BE",
+        "BA",
+        "BG",
+        "HR",
+        "CZ",
+        "DK",
+        "EE",
+        "FI",
+        "FR",
+        "DE",
+        "GB",
+        "GR",
+        "HU",
+        "IE",
+        "IT",
+        "LV",
+        "LT",
+        "LU",
+        "ME",
+        "NL",
+        "MK",
+        "NO",
+        "PL",
+        "PT",
+        "RO",
+        "RS",
+        "SK",
+        "SI",
+        "ES",
+        "SE",
+        "CH",
+        "TR"
+      ],
+      "kind": "pass",
+      "source": "https://www.eurail.com/en/eurail-passes/global-pass",
+      "terms": "For residents outside Europe. Participating services only. Some trains need an extra paid reservation.",
+      "fr": "Pour les résidents hors d’Europe. Services participants uniquement. Certaines réservations sont obligatoires et payantes."
+    },
+    {
+      "id": "interrail-austria",
+      "name": "Interrail Austria Pass",
+      "countries": [
+        "AT"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    },
+    {
+      "id": "interrail-bulgaria",
+      "name": "Interrail Bulgaria Pass",
+      "countries": [
+        "BG"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    },
+    {
+      "id": "interrail-croatia",
+      "name": "Interrail Croatia Pass",
+      "countries": [
+        "HR"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    },
+    {
+      "id": "interrail-czechia",
+      "name": "Interrail Czechia Pass",
+      "countries": [
+        "CZ"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    },
+    {
+      "id": "interrail-denmark",
+      "name": "Interrail Denmark Pass",
+      "countries": [
+        "DK"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    },
+    {
+      "id": "interrail-estonia",
+      "name": "Interrail Estonia Pass",
+      "countries": [
+        "EE"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    },
+    {
+      "id": "interrail-finland",
+      "name": "Interrail Finland Pass",
+      "countries": [
+        "FI"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    },
+    {
+      "id": "interrail-france",
+      "name": "Interrail France Pass",
+      "countries": [
+        "FR"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    },
+    {
+      "id": "interrail-germany",
+      "name": "Interrail Germany Pass",
+      "countries": [
+        "DE"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    },
+    {
+      "id": "interrail-great-britain",
+      "name": "Interrail Great Britain Pass",
+      "countries": [
+        "GB"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    },
+    {
+      "id": "interrail-greece",
+      "name": "Interrail Greece Pass",
+      "countries": [
+        "GR"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    },
+    {
+      "id": "interrail-hungary",
+      "name": "Interrail Hungary Pass",
+      "countries": [
+        "HU"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    },
+    {
+      "id": "interrail-ireland",
+      "name": "Interrail Ireland Pass",
+      "countries": [
+        "IE"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.com/en-int/plan-your-trip/tips-and-tricks/trains-europe/railway-companies",
+      "terms": "For European residents travelling outside their home country. Includes participating trains in the Republic of Ireland and Northern Ireland.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Trains participants en République d’Irlande et en Irlande du Nord."
+    },
+    {
+      "id": "interrail-italy",
+      "name": "Interrail Italy Pass",
+      "countries": [
+        "IT"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    },
+    {
+      "id": "interrail-latvia",
+      "name": "Interrail Latvia Pass",
+      "countries": [
+        "LV"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    },
+    {
+      "id": "interrail-lithuania",
+      "name": "Interrail Lithuania Pass",
+      "countries": [
+        "LT"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    },
+    {
+      "id": "interrail-north-macedonia",
+      "name": "Interrail North Macedonia Pass",
+      "countries": [
+        "MK"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    },
+    {
+      "id": "interrail-norway",
+      "name": "Interrail Norway Pass",
+      "countries": [
+        "NO"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    },
+    {
+      "id": "interrail-poland",
+      "name": "Interrail Poland Pass",
+      "countries": [
+        "PL"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    },
+    {
+      "id": "interrail-portugal",
+      "name": "Interrail Portugal Pass",
+      "countries": [
+        "PT"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    },
+    {
+      "id": "interrail-romania",
+      "name": "Interrail Romania Pass",
+      "countries": [
+        "RO"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    },
+    {
+      "id": "interrail-serbia",
+      "name": "Interrail Serbia Pass",
+      "countries": [
+        "RS"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    },
+    {
+      "id": "interrail-slovakia",
+      "name": "Interrail Slovakia Pass",
+      "countries": [
+        "SK"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    },
+    {
+      "id": "interrail-slovenia",
+      "name": "Interrail Slovenia Pass",
+      "countries": [
+        "SI"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    },
+    {
+      "id": "interrail-spain",
+      "name": "Interrail Spain Pass",
+      "countries": [
+        "ES"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    },
+    {
+      "id": "interrail-sweden",
+      "name": "Interrail Sweden Pass",
+      "countries": [
+        "SE"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    },
+    {
+      "id": "interrail-switzerland",
+      "name": "Interrail Switzerland Pass",
+      "countries": [
+        "CH"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    },
+    {
+      "id": "interrail-turkiye",
+      "name": "Interrail Türkiye Pass",
+      "countries": [
+        "TR"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    },
+    {
+      "id": "interrail-benelux",
+      "name": "Interrail Benelux Pass",
+      "countries": [
+        "BE",
+        "NL",
+        "LU"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    },
+    {
+      "id": "interrail-nordic",
+      "name": "Interrail Nordic Pass",
+      "countries": [
+        "DK",
+        "FI",
+        "NO",
+        "SE"
+      ],
+      "kind": "pass",
+      "source": "https://www.interrail.eu/en/interrail-passes/one-country-pass",
+      "terms": "For European residents travelling outside their home country. Participating services in the pass area. Check border routes and reservation fees.",
+      "fr": "Pour les résidents européens voyageant hors de leur pays de résidence. Réseaux participants dans la zone du pass. Vérifiez les trajets frontaliers et les frais de réservation."
+    }
+  ]
+}

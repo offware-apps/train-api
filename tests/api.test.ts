@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, mkdtempSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { createRequire } from "node:module";
+import { join, resolve } from "node:path";
 import { mapSncf, mapSncfFeed } from "../src/operators/sncf";
 import { buildIndex, buildOperatorApi, stationId, type ApiIndex } from "../src/api";
 import { decodeCompact, encodeCompact, isCompact, type CompactSnapshot, type TimetableRow } from "../src/compact";
@@ -19,6 +23,21 @@ const rec = (over: Record<string, unknown> = {}): Record<string, unknown> => ({
 });
 
 describe("SNCF mapping", () => {
+  it("omits an unusable feed from both indexes and counts the bytes actually published", () => {
+    const cwd = mkdtempSync(join(tmpdir(), "train-build-"));
+    writeFileSync(join(cwd, "empty.json"), JSON.stringify([{}]));
+    execFileSync(process.execPath, ["--import", createRequire(import.meta.url).resolve("tsx"), resolve("scripts/build-api.ts"),
+      "empty.json", "--gtfs", `renfe=${resolve("tests/fixtures/gtfs-mini")}`, "--from", "2026-10-05"], { cwd, stdio: "pipe" });
+    const root = join(cwd, "public");
+    for (const v of ["v1", "v2"]) {
+      const index = JSON.parse(readFileSync(join(root, v, "index.json"), "utf8"));
+      expect(index.operators.map((op: { id: string }) => op.id)).toEqual(["renfe"]);
+      if (v === "v2") for (const pass of index.operators[0].passes) {
+        expect(pass.bytes).toBe(readFileSync(join(root, v, "renfe", `${pass.id}.json`)).length);
+      }
+    }
+  });
+
   it("maps a record to the open format, with each pass's rule", () => {
     expect(mapSncf(rec())).toEqual({
       operator: "sncf",
@@ -84,6 +103,13 @@ describe("compact snapshot", () => {
     expect(c.trains).toHaveLength(2);
     const key = (r: TimetableRow): string => JSON.stringify([r.date, r.trainNo, r.depart, r.category ?? null]);
     expect(decodeCompact(JSON.parse(JSON.stringify(c))).map(key).sort()).toEqual(rows.map(key).sort());
+  });
+
+  it("keeps services a day apart distinct even with identical clocks", () => {
+    const rows = [row("2026-10-05"), row("2026-10-06", { arrivalDays: 1 })];
+    const file = encodeCompact(rows);
+    expect(file.trains).toHaveLength(2);
+    expect(decodeCompact(file)).toEqual(rows);
   });
 
   it("recognizes only the compact shape and skips malformed rows", () => {

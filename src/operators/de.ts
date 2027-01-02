@@ -5,8 +5,8 @@ export const DE_GTFS_URL = "https://download.gtfs.de/germany/fv_free/latest.zip"
 
 /** Charter trains, which no pass covers. */
 const NOT_INTERRAIL_AGENCIES = new Set(["BahnTouristikExpress"]);
-/** Families that don't take Interrail. */
-const NOT_INTERRAIL = new Set(["FLX"]);
+/** FlixTrain takes no Interrail pass. Its line number can follow with no space: "FLX10". */
+const NOT_INTERRAIL = /^FLX\d*$/i;
 
 export const DE: GtfsOperator = {
   id: "de",
@@ -15,7 +15,7 @@ export const DE: GtfsOperator = {
     if (r.route_type !== "2" || NOT_INTERRAIL_AGENCIES.has(agency)) return null;
     // "ICE 1" → "ICE", "EC" → "EC": the family, then the line number.
     const family = (r.route_short_name ?? "").trim().split(/\s+/)[0] ?? "";
-    return family && !NOT_INTERRAIL.has(family) ? family : null;
+    return family && !NOT_INTERRAIL.test(family) ? family : null;
   },
   passes: () => ({ interrail: { bookable: true, seat: "unknown" } }),
 };

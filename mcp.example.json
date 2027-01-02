@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "railmap": {
+      "command": "npm",
+      "args": [
+        "--silent",
+        "--prefix",
+        "/absolute/path/to/train-api",
+        "run",
+        "mcp"
+      ],
+      "env": {
+        "TRAIN_API": "public/v2"
+      }
+    }
+  }
+}
