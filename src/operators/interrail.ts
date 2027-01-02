@@ -44,10 +44,10 @@ export const INTERRAIL_BY_OPERATOR: Record<string, Pick<PassInfo, "bookingUrl" |
   },
   se: {
     bookingUrl: "https://www.sj.se/en",
-    note: "SJ high-speed, long-distance and night trains need a paid pass-holder reservation. Regional trains don't.",
+    note: "SJ high-speed and night trains and Snälltåget require reservations. Check the operator for fees and international train rules.",
   },
   gb: {
     bookingUrl: "https://www.nationalrail.co.uk/",
-    note: "No reservation needed, except on the Caledonian Sleeper.",
+    note: "Reserve for LNER, the Caledonian Sleeper and the Night Riviera. Check other trains and sleeper supplements with the operator.",
   },
 };

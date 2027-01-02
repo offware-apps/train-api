@@ -1,0 +1,153 @@
+openapi: 3.1.0
+info:
+  title: Train journey search
+  version: "2"
+  description: Read-only searches over loaded timetable bundles. Interrail seat availability is unknown.
+servers:
+  - url: http://127.0.0.1:8080
+paths:
+  /health:
+    get:
+      operationId: health
+      responses:
+        "200": { description: "At least one timetable is loaded." }
+        "503": { description: No timetable loaded. }
+  /v2/passes:
+    get:
+      operationId: train_passes
+      parameters:
+        - { $ref: "#/components/parameters/Country" }
+        - { $ref: "#/components/parameters/PassKind" }
+      responses:
+        "200": { description: "Catalogue version, date, passes and operator sources." }
+        default: { $ref: "#/components/responses/Error" }
+  /v2/passes_for_destination:
+    get:
+      operationId: train_passes_for_destination
+      parameters:
+        - name: destination
+          in: query
+          required: true
+          description: "City name, directory ID or two-letter country code."
+          schema: { type: string, minLength: 1, maxLength: 180 }
+        - { $ref: "#/components/parameters/Country" }
+        - { $ref: "#/components/parameters/PassKind" }
+      responses:
+        "200": { description: "Passes matching the country. Verify each train separately." }
+        default: { $ref: "#/components/responses/Error" }
+  /v2/compare_passes:
+    get:
+      operationId: train_compare_passes
+      parameters:
+        - name: ids
+          in: query
+          required: true
+          style: form
+          explode: false
+          schema:
+            type: array
+            items: { type: string, minLength: 1, maxLength: 80 }
+            minItems: 2
+            maxItems: 3
+            uniqueItems: true
+        - { $ref: "#/components/parameters/Country" }
+      responses:
+        "200": { description: "Terms, known prices by period, sources and optional country matches in input order." }
+        default: { $ref: "#/components/responses/Error" }
+  /v2/coverage:
+    get:
+      operationId: train_coverage
+      responses:
+        "200": { description: "Pass, timetables, operator sources, date ranges and station counts." }
+        default: { $ref: "#/components/responses/Error" }
+  /v2/places:
+    get:
+      operationId: train_places
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { $ref: "#/components/schemas/Place" }
+      responses:
+        "200": { description: "Up to ten city or station matches. A directory-only match has timetable=false and no stations." }
+        default: { $ref: "#/components/responses/Error" }
+  /v2/journeys:
+    get:
+      operationId: train_journeys
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - name: to
+          in: query
+          required: true
+          schema: { $ref: "#/components/schemas/Place" }
+        - $ref: "#/components/parameters/Date"
+        - $ref: "#/components/parameters/Time"
+        - $ref: "#/components/parameters/Night"
+        - name: results
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 10, default: 5 }
+        - name: maxTrains
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 6, default: 4 }
+      responses:
+        "200": { description: "Journeys by departure with legs, duration, operator links and provenance." }
+        default: { $ref: "#/components/responses/Error" }
+  /v2/reachable:
+    get:
+      operationId: train_reachable
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/Date"
+        - $ref: "#/components/parameters/Time"
+        - $ref: "#/components/parameters/Night"
+        - name: maxTrains
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 4, default: 3 }
+        - name: limit
+          in: query
+          description: Return all when omitted.
+          schema: { type: integer, minimum: 1, maximum: 100 }
+      responses:
+        "200": { description: "Places and journeys ordered by duration and total before limiting." }
+        default: { $ref: "#/components/responses/Error" }
+components:
+  parameters:
+    Country:
+      name: country
+      in: query
+      schema: { type: string, pattern: "^[A-Za-z]{2}$" }
+    PassKind:
+      name: kind
+      in: query
+      schema: { type: string, enum: [pass, subscription, discount] }
+    From:
+      name: from
+      in: query
+      required: true
+      schema: { $ref: "#/components/schemas/Place" }
+    Date:
+      name: date
+      in: query
+      required: true
+      schema: { type: string, format: date }
+    Night:
+      name: night
+      in: query
+      description: Require a sleeper on the last leg or exclude sleepers on every leg.
+      schema: { type: string, enum: [only, exclude] }
+    Time:
+      name: time
+      in: query
+      schema: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', default: "00:00" }
+  schemas:
+    Place: { type: string, minLength: 1, maxLength: 200 }
+  responses:
+    Error:
+      description: Invalid parameters (400), unknown place (404), date or city outside coverage (422), loading (503) or search failure (500).
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error: { type: string }

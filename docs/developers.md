@@ -42,8 +42,8 @@ python3 examples/search.py renfe interrail madrid-puerta-de-atocha-almudena-gran
 | `<operator>/<pass>/from/<stationId>.json` | the trains bookable with the pass that leave one station ([compact](#compact-snapshot)) |
 | `<operator>/<pass>/all.json` | every train bookable with the pass ([compact](#compact-snapshot)); several MB for the large feeds |
 
-Operators today: `sncf`, `renfe`, `nl`, `de`, `it`, `ch`, `no`, `fi`, `ie`, with `gb` and
-`se` added once their feeds' free accounts are set up. Passes:
+The supported feeds are `sncf`, `renfe`, `nl`, `de`, `it`, `ch`, `no`, `fi`, `ie`, `gb` and `se`.
+The passes are
 `max-jeune` and `max-senior` (SNCF only), `interrail` (all). Read both lists from
 `index.json` rather than hard-coding them: operators and passes get added.
 
@@ -60,6 +60,13 @@ that just means no train leaving that station is bookable with that pass in the 
 Each row is one train between two of its stops, so a train Paris → Lyon → Marseille shows
 up as Paris → Lyon, Paris → Marseille and Lyon → Marseille. Trips that change trains, or
 change operators, aren't joined.
+
+### Trip bundles (`/v2/`, preview)
+
+To search across changes and operators on the client, offline included, download one
+bundle per operator from `/v2/` instead: each train's run once with every stop, the
+stations' coordinates, and each file's size in `/v2/index.json`. The format is in
+[format.md](format.md#trip-bundles-v2-preview); it may still change until announced stable.
 
 ## Compact snapshot
 
@@ -88,14 +95,14 @@ Expand it to one row per train per date:
 ```js
 function decodeCompact(c) {
   const rows = [];
-  for (const [o, d, depart, arrive, trainNo, axe, mask] of c.trains) {
+  for (const [o, d, depart, arrive, trainNo, axe, mask, arrivalDays] of c.trains) {
     for (let j = 0; j < mask.length; j++) {
       const n = parseInt(mask[j], 16);
       for (let b = 0; b < 4; b++) {
         const date = c.dates[j * 4 + b];
         if (!(n & (1 << b)) || date === undefined) continue;
         rows.push({ date, origin: c.stations[o], destination: c.stations[d], depart, arrive, trainNo,
-                    category: axe >= 0 ? c.axes[axe] : undefined });
+                    category: axe >= 0 ? c.axes[axe] : undefined, arrivalDays });
       }
     }
   }
@@ -106,7 +113,8 @@ function decodeCompact(c) {
 ```python
 def decode_compact(c):
     rows = []
-    for o, d, depart, arrive, train_no, axe, mask in (t[:7] for t in c["trains"]):
+    for train in c["trains"]:
+        o, d, depart, arrive, train_no, axe, mask = train[:7]
         for j, digit in enumerate(mask):
             n = int(digit, 16)
             for b in range(4):
@@ -116,6 +124,8 @@ def decode_compact(c):
                                  "destination": c["stations"][d], "depart": depart,
                                  "arrive": arrive, "trainNo": train_no,
                                  "category": c["axes"][axe] if axe >= 0 else None})
+                    if len(train) >= 8:
+                        rows[-1]["arrivalDays"] = train[7]
     return rows
 ```
 
@@ -124,7 +134,9 @@ In TypeScript, copy [`src/compact.ts`](../src/compact.ts): it has no imports.
 ## What the fields mean
 
 - **Times** are `HH:MM`, local time at the station. An `arrive` earlier than `depart` is on
-  the next day. `date` is the departure date from `origin`.
+  the next day unless the optional eighth field gives an explicit number of calendar
+  days to add. `date` is the departure date from `origin`. Older v1 snapshots cannot
+  preserve trips lasting 24 hours or more. Use native v2 data for those services.
 - **Station names** are exactly as each operator publishes them, so the same city is spelled
   differently by different operators (`BRUXELLES MIDI`, `Bruxelles-Midi`…). Station ids
   are per operator and are made from the name, so a station renamed by its operator gets a
@@ -185,7 +197,8 @@ about page:
 | `no` | Entur | [NLOD 2.0](https://data.norge.no/nlod/en/2.0) | "Contains data under the Norwegian licence for Open Government data (NLOD) distributed by Entur" |
 | `fi` | Fintraffic, digitraffic.fi | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | "Fintraffic / digitraffic.fi" |
 | `ie` | National Transport Authority | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | "National Transport Authority" |
-| `se` | Samtrafiken via Trafiklab, GTFS Sverige 2 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | none required; "Samtrafiken / Trafiklab" appreciated |
+| `se` | Samtrafiken via [Trafiklab](https://trafiklab.se/api/gtfs-datasets/gtfs-sverige-2/) or the [Mobility Database archive](https://mobilitydatabase.org/feeds/gtfs/mdb-2661) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Samtrafiken / Trafiklab |
+| `gb` | [GB Transit](https://planarnetwork.github.io/gb-transit/) by Planar Network, national rail only | [Rail Settlement Plan](https://raildata.org.uk/), [Knowledgebase](https://www.nationalrail.co.uk/developers/knowledgebase-data-feeds/), [OGL v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) | See `attributions.txt` in the archive for Rail Delivery Group, National Rail Enquiries and Department for Transport |
 | `gb` | Network Rail open data, SCHEDULE feed | [Network Rail data feeds licence](https://www.networkrail.co.uk/data-feeds/terms-and-conditions/) | "Contains information of Network Rail Infrastructure Limited" |
 
 The `source` field in `index.json` repeats each source and licence, so an app can build its
@@ -214,11 +227,125 @@ The whole API is a build step, so you can run your own copy, on your own schedul
 
 ```sh
 git clone https://github.com/offware-apps/train-api && cd train-api
-npm ci && npm run fetch && npm run build:api   # writes public/v1/
+npm ci && npm run fetch && npm run build:api   # writes public/v1/ and public/v2/
 ```
 
 The national feeds need about 12 GB of memory (`NODE_OPTIONS=--max-old-space-size=12288`).
 Serve `public/` from any static host.
+
+## Journey search
+
+Use a local timetable for both [HTTP](../src/server.ts) and
+[MCP](../src/mcp.ts). After `npm ci`, either run the full build above or
+start in a clean checkout with the published Interrail stop pairs.
+
+```sh
+npm run import:v1 -- sncf renfe ie
+TRAIN_API=public/v2 HOST=127.0.0.1 npm start
+```
+
+The [importer](../scripts/import-v1.ts) can also add a missing operator to a
+full build before startup. Only name operators absent from the local index.
+Imported trips have two stops and no coordinates. They cover the pairs the
+source published, which can omit regional stops. Run a new build to refresh
+the files. The index reports the oldest source timestamp in `dataAsOf`.
+
+The server reads `TRAIN_API` as a directory or a v2 base URL. Set it explicitly
+for local data. The default points at the public v2 preview, which may be
+unpublished. When serving a local `v2` directory the server also serves the
+static JSON under it and its sibling `v1`, when present. For Docker, mount
+`public` read-only and set `TRAIN_API=/app/public/v2`.
+
+### Updating the pass catalogue
+
+Add a stable ID, product type, ISO country codes, terms and the operator
+URL to the [local snapshot](../src/catalogue.json). Include a price only
+when its currency and billing period are clear. Leave `planner` out until
+a search profile can handle the product. Recheck the sources before
+advancing `checked`. Run `npm run check` to validate the catalogue.
+
+Each app can adopt a snapshot independently. Railmap keeps the full file
+in `src/passes/catalogue.json`. For Postcards, the following command prints
+the smaller index kept in `apps/postcards/src/features/passes/catalogue.json`.
+Both apps build and run from their own checked-in copies.
+
+```sh
+jq '.passes |= map({id, name, countries, source, kind})' src/catalogue.json
+```
+
+### Queries
+
+Open [coverage](http://127.0.0.1:8080/v2/coverage) first. Pick a date the
+operators share, then find station or city IDs with
+[places](http://127.0.0.1:8080/v2/places?q=madrid). Use a city ID for every
+station in town. A name alone takes the best match. All endpoints use GET.
+
+| Path | MCP tool | Parameters |
+|---|---|---|
+| `/v2/passes` | `train_passes` | Optional `country`, `kind` |
+| `/v2/passes_for_destination` | `train_passes_for_destination` | `destination`, optional `country`, `kind` |
+| `/v2/compare_passes` | `train_compare_passes` | Two or three distinct `ids`, optional `country` |
+| `/v2/coverage` | `train_coverage` | None |
+| `/v2/places` | `train_places` | `q`, up to 10 matches |
+| `/v2/journeys` | `train_journeys` | `from`, `to`, `date`, optional `night`, `time`, `results` 1–10, `maxTrains` 1–6 |
+| `/v2/reachable` | `train_reachable` | `from`, `date`, optional `night`, `time`, `maxTrains` 1–4, `limit` 1–100 |
+
+[Find passes in Italy](http://127.0.0.1:8080/v2/passes_for_destination?destination=IT)
+with a country code even when timetables are unavailable. City names and
+IDs need the city directory. Filter by `pass`, `subscription` or `discount`.
+To [compare passes](http://127.0.0.1:8080/v2/compare_passes?ids=interrail,italia-in-tour),
+send comma-separated IDs over HTTP or an array over MCP.
+
+The [catalogue](../src/catalogue.json) records the check date, operator
+sources and the period for each price in euros. A country match alone
+cannot establish train coverage. Only products with a `planner` value have a
+Railmap search profile. Verify conditions and reservation fees at the source.
+
+```sh
+curl "http://127.0.0.1:8080/v2/journeys?from=paris&to=madrid&date=$DATE&time=06:00"
+TRAIN_API=public/v2 npm run search -- paris madrid "$DATE" 06:00
+```
+
+For a sleeper on the final leg, pass `night=only`. To exclude sleepers even
+on connections, pass `night=exclude`. Omit the parameter for both kinds.
+The filter uses train families, so crossing midnight alone does not qualify.
+
+A [directory](format.md) result with `timetable: false` has no loaded station.
+Searching it returns 422. Overlapping origin and destination stations return
+400, including a city paired with one of its own stations.
+
+Use a real local departure date in `YYYY-MM-DD` and a 24-hour `HH:MM`.
+[Validation](../src/queries.ts) rejects empty, repeated, unknown and out-of-range
+parameters with HTTP 400. Unknown places return 404. A date outside the loaded
+range returns 422. A timetable still loading returns 503. Check `/health` for
+readiness. The [search specification](search.openapi.yaml) lists the defaults.
+
+Journeys include stop counts, changes, duration in minutes, sources and operators'
+booking links. Interrail seat availability is unknown. A leg's optional
+`reservation` is an indicative second-class SNCF fee in euros, with its source
+and check date. A missing quote means the fee is unknown. Reachable places
+are sorted by journey duration and `total` counts them before the limit.
+Without a limit, HTTP returns all matches and MCP returns up to 20.
+
+The [loader](../src/load.ts) takes `OPERATORS` as a comma-separated list,
+`PASS` defaults to `interrail`, `PORT` to 8080 and `RELOAD_HOURS` to 6.
+At startup, `unavailable` lists missing operators. On refresh a dropped
+operator leaves the previous network in use. Check the timestamp before travel.
+
+### Connect a workflow
+
+Copy [the MCP client configuration](../mcp.example.json) into the client and
+replace the absolute path with your checkout. The client launches
+`npm --silent --prefix /absolute/path/to/train-api run mcp` over stdio.
+Keep `--silent` so npm leaves stdout to the protocol. The tools read the same
+files independently of the HTTP process. They return JSON as structured
+content and text. Reachable places default to 20 over MCP and all over HTTP.
+No tool reserves seats or takes payment.
+
+In a browser, use the [standalone search engine](../src/search.ts) with
+[trip bundles](format.md). Railmap loads the station lists first and then the
+operators a trip needs. A local Railmap dev server can proxy the HTTP server
+with `TRAIN_API_ORIGIN=http://127.0.0.1:8080 npm run dev`.
 
 ## Help and requests
 

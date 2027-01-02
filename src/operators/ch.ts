@@ -1,7 +1,15 @@
 import type { GtfsOperator } from "../gtfs";
 
-/** Switzerland's official timetable, every operator (GTFS, opentransportdata.swiss). Redirects to the current year's file. */
-export const CH_GTFS_URL = "https://data.opentransportdata.swiss/en/dataset/timetable-2026-gtfs2020/permalink";
+/** The Swiss timetable year changes on the second Sunday in December. */
+export function swissTimetableUrl(today: Date): string {
+  const year = today.getUTCFullYear();
+  const dec8 = new Date(Date.UTC(year, 11, 8));
+  const switchDay = Date.UTC(year, 11, 8 + (7 - dec8.getUTCDay()) % 7);
+  const timetable = today.getTime() >= switchDay ? year + 1 : year;
+  return `https://data.opentransportdata.swiss/en/dataset/timetable-${timetable}-gtfs2020/permalink`;
+}
+
+export const CH_GTFS_URL = swissTimetableUrl(new Date());
 
 /** International and long-distance families: every stop they call at is kept. */
 const LONG_DISTANCE = new Set(["IC", "ICN", "EC", "ICE", "TGV", "RJ", "RJX", "NJ", "EN"]);

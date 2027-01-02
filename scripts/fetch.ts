@@ -5,10 +5,10 @@
  * Retries with backoff and never overwrites a good file with an empty or malformed
  * response. A GTFS operator that can't be fetched is skipped (the build leaves it out);
  * the run fails only when nothing at all could be fetched.
- * Run: npm run fetch
+ * Run: npm run fetch, or npm run fetch -- gb ch se for just those operators.
  */
 import { execFileSync } from "node:child_process";
-import { closeSync, createWriteStream, existsSync, mkdirSync, openSync, readSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { closeSync, createWriteStream, existsSync, mkdirSync, openSync, readSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { ReadableStream as WebReadableStream } from "node:stream/web";
@@ -16,6 +16,7 @@ import { dirname, join, resolve } from "node:path";
 import { GTFS_OPERATORS } from "../src/operators";
 import { NETWORK_RAIL_ENV, NETWORK_RAIL_URL } from "../src/operators/gb";
 import { SNCF_FEED_URL } from "../src/operators/sncf";
+import { SE_ARCHIVE, SE_KEY_ENV, swedishArchiveUrl } from "../src/operators/se";
 
 const RAW = resolve("data/raw");
 const TRIES = 3;
@@ -97,14 +98,8 @@ async function fetchGtfs(id: string, url: string, headers?: Record<string, strin
   console.log(`[fetch] ${id}: ${(bytes / 1e6).toFixed(1)} MB → ${dir}`);
 }
 
-/** A source behind a sign-up whose key isn't set: skipped quietly, not an error. */
-class Missing extends Error {}
-
 /** Great Britain: Network Rail's daily full SCHEDULE extract, behind a free account. */
-async function fetchGb(): Promise<void> {
-  const user = process.env[NETWORK_RAIL_ENV.user];
-  const password = process.env[NETWORK_RAIL_ENV.password];
-  if (!user || !password) throw new Missing(`${NETWORK_RAIL_ENV.user} and ${NETWORK_RAIL_ENV.password}`);
+async function fetchGb(user: string, password: string): Promise<void> {
   const auth = `Basic ${Buffer.from(`${user}:${password}`).toString("base64")}`;
   // The answer redirects to a signed download URL; fetch drops the credentials on the way.
   const tmp = join(RAW, "gb-schedule.new");
@@ -118,26 +113,64 @@ async function fetchGb(): Promise<void> {
   console.log(`[fetch] gb: ${(bytes / 1e6).toFixed(1)} MB → ${out}`);
 }
 
+async function fetchOperator({ op, url, headers }: typeof GTFS_OPERATORS[number]): Promise<void> {
+  if (op.id === "gb") {
+    const user = process.env[NETWORK_RAIL_ENV.user];
+    const password = process.env[NETWORK_RAIL_ENV.password];
+    if (user && password) {
+      try {
+        return await fetchGb(user, password);
+      } catch {
+        console.warn("[fetch] gb: SCHEDULE unavailable, trying GB Transit");
+      }
+    }
+  }
+  if (op.id === "se") {
+    const key = process.env[SE_KEY_ENV];
+    if (key) {
+      try {
+        return await fetchGtfs(op.id, url.replace("{key}", encodeURIComponent(key)), headers);
+      } catch {
+        console.warn("[fetch] se: direct feed unavailable, trying the public Sverige 2 archive");
+      }
+    }
+    url = await withRetries("se catalogue", async () => {
+      const response = await fetch(SE_ARCHIVE, { signal: AbortSignal.timeout(30_000) });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return swedishArchiveUrl(await response.text());
+    });
+  }
+  await fetchGtfs(op.id, url, headers);
+}
+
+const requested = new Set(process.argv.slice(2));
 let ok = 0;
 const jobs: [string, () => Promise<void>][] = [
   ["sncf", fetchSncf],
-  ...GTFS_OPERATORS.map(({ op, url, headers, keyEnv }): [string, () => Promise<void>] => [
-    op.id,
-    () => {
-      const key = keyEnv ? process.env[keyEnv] : undefined;
-      if (keyEnv && !key) throw new Missing(keyEnv);
-      return fetchGtfs(op.id, key ? url.replace("{key}", encodeURIComponent(key)) : url, headers);
-    },
-  ]),
-  ["gb", fetchGb],
+  ...GTFS_OPERATORS.map((entry): [string, () => Promise<void>] => [entry.op.id, () => fetchOperator(entry)]),
 ];
+for (const id of requested) if (!jobs.some(([name]) => name === id)) throw new Error(`Unknown operator: ${id}`);
 for (const [id, job] of jobs) {
+  if (requested.size && !requested.has(id)) continue;
   try {
     await job();
     ok++;
   } catch (err) {
-    if (err instanceof Missing) console.log(`[fetch] ${id}: no ${err.message} set; left out.`);
-    else console.error(`[fetch] ${id}: skipped (${String(err)})`);
+    console.error(`[fetch] ${id}: skipped (${String(err)})`);
   }
 }
-if (ok === 0) process.exit(1);
+if (!ok || ok < requested.size) process.exit(1);
+if (requested.size) process.exit(0);
+
+for (const [name, url, check] of [
+  ["cities500.zip", "https://download.geonames.org/export/dump/cities500.zip", isZip],
+  ["stations.csv", "https://raw.githubusercontent.com/trainline-eu/stations/master/stations.csv", (h: Buffer) => h.toString() === "id"],
+] as const) {
+  const file = join(RAW, name);
+  try {
+    await download(name, url, file + ".new", check);
+    renameSync(file + ".new", file);
+  } catch (err) {
+    console.error(`[fetch] optional ${name} skipped: ${String(err)}`);
+  }
+}

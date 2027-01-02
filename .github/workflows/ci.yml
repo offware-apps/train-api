@@ -33,7 +33,7 @@ jobs:
       - run: npm ci
       - run: npm run fetch
         env:
-          # Feeds behind a free sign-up; each is left out while its secret isn't set.
+          # Optional direct feeds. Public downloads also work without these.
           TRAFIKLAB_KEY: ${{ secrets.TRAFIKLAB_KEY }}
           NETWORK_RAIL_EMAIL: ${{ secrets.NETWORK_RAIL_EMAIL }}
           NETWORK_RAIL_PASSWORD: ${{ secrets.NETWORK_RAIL_PASSWORD }}
@@ -41,7 +41,13 @@ jobs:
         run: /usr/bin/time -f "%e s, %M KB peak memory" npm run build:api
         env:
           NODE_OPTIONS: --max-old-space-size=12288
+      - name: Search the real bundles
+        run: |
+          day=$(date -u -d tomorrow +%F)
+          TRAIN_API=public/v2 npm run --silent search -- paris madrid "$day" 07:00
+          TRAIN_API=public/v2 npm run --silent search -- madrid amsterdam "$day" 06:00
+          TRAIN_API=public/v2 OPERATORS=sncf,renfe npm run --silent search -- paris barcelona "$day"
       - name: Sizes
         run: |
-          du -sh public/v1/*
-          for f in public/v1/*/*/all.json; do echo "$(du -h "$f" | cut -f1) $(gzip -c "$f" | wc -c | numfmt --to=si)B gzipped  $f"; done
+          du -sh public/v1/* public/v2/*
+          for f in public/v1/*/*/all.json public/v2/*/*.json; do echo "$(du -h "$f" | cut -f1) $(gzip -c "$f" | wc -c | numfmt --to=si)B gzipped  $f"; done

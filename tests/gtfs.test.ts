@@ -1,6 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { fileURLToPath } from "node:url";
-import { gtfsMinutes, parseCsvLine, readGtfs } from "../src/gtfs";
+import { appendFileSync, cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { gtfsMinutes, parseCsvLine, readGtfs, readGtfsTimetable } from "../src/gtfs";
+import { buildOperatorBundles } from "../src/api";
+import { encodeBundle } from "../src/bundle";
+import { Network } from "../src/search";
 import { RENFE } from "../src/operators/renfe";
 import { NL } from "../src/operators/nl";
 import { CH } from "../src/operators/ch";
@@ -14,6 +20,71 @@ const DIR = fileURLToPath(new URL("./fixtures/gtfs-mini", import.meta.url));
 const QUOTED = fileURLToPath(new URL("./fixtures/gtfs-quoted", import.meta.url));
 
 describe("GTFS reading", () => {
+  it("distinguishes Nattog from day trains with the same line code", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "nattog-"));
+    cpSync(DIR, dir, { recursive: true });
+    for (const [file, from, to] of [
+      ["agency", "RENFE OPERADORA", "Vy"], ["routes", "AVE    ", "F6"], ["stop_times", "25:50:00", "29:50:00"],
+    ] as const) {
+      const path = join(dir, file + ".txt");
+      writeFileSync(path, readFileSync(path, "utf8").replaceAll(from, to));
+    }
+    const { trips } = await readGtfsTimetable(dir, NO, "2026-10-05", 7);
+    expect(trips.find(t => t.trainNo === "03063")?.category).toBe("F");
+    expect(trips.find(t => t.trainNo === "03171")?.category).toBe("Nattog");
+  });
+
+  it.each([
+    ["1,0", "0,1", "08:40", "08:20"],
+    ["0,1", "1,0", "08:20", "08:40"],
+    ["0,0", "1,0", "08:20", "08:20"],
+    ["0,1", "0,0", "08:40", "08:40"],
+  ] as const)("uses the permitted times when a split stop has restrictions %s then %s", async (first, second, depart, arrive) => {
+    const dir = mkdtempSync(join(tmpdir(), "split-"));
+    cpSync(DIR, dir, { recursive: true });
+    const path = join(dir, "stop_times.txt");
+    writeFileSync(path, readFileSync(path, "utf8").trimEnd().split(/\r?\n/).map((line, i) => {
+      if (!i) return line + ",pickup_type,drop_off_type";
+      if (line.startsWith("T1,") && line.includes(",P1,")) {
+        return `T1,8:20:00,8:20:00,P1,02,${first}\nT1,8:40:00,8:40:00,ZGZ,02,${second}`;
+      }
+      return line + ",0,0";
+    }).join("\n"));
+    const date = "2026-10-05";
+    const { trains, trips, coords } = await readGtfsTimetable(dir, RENFE, date, 1);
+    expect(trains.filter(t => t.trainNo === "03063" && t.origin === "Zaragoza-Delicias").map(t => t.depart)).toEqual([depart]);
+    expect(trains.filter(t => t.trainNo === "03063" && t.destination === "Zaragoza-Delicias").map(t => t.arrive)).toEqual([arrive]);
+    const net = new Network([encodeBundle("renfe", "interrail", trips, coords)]);
+    const hub = net.resolve("Zaragoza-Delicias")!;
+    expect(net.journeys(net.resolve("Madrid")!, hub, date)[0]?.arrival).toBe(date + "T" + arrive);
+    expect(net.journeys(hub, net.resolve("Barcelona")!, date)[0]?.departure).toBe(date + "T" + depart);
+  });
+
+  it("excludes trips ending before the window from station names and regional stop pairs", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "expired-"));
+    cpSync(DIR, dir, { recursive: true });
+    const add = (file: string, rows: string) => appendFileSync(join(dir, file + ".txt"), "\n" + rows + "\n");
+    add("stops", "N1,,Villanueva,40.0,-3.0,,\nN2,,Villanueva,42.0,1.0,,");
+    add("calendar", "S8,1,1,1,1,1,1,1,20261005,20261011\nS9,1,1,1,1,1,1,1,20260901,20261004");
+    add("trips", "R1,S8,LD,,03500");
+    add("stop_times", "LD,15:00:00,15:00:00,60000,1\nLD,17:00:00,17:01:00,N2,2\nLD,18:00:00,18:00:00,71801,3");
+    const read = () => readGtfsTimetable(dir, RENFE, "2026-10-05", 7);
+    const before = await read();
+    add("trips", "R1,S9,OLD,,03999");
+    add("stop_times", "OLD,7:00:00,7:00:00,60000,1\nOLD,8:00:00,8:00:00,N1,2\nOLD,9:00:00,9:00:00,71801,3");
+    const after = await read();
+    expect(after.trips).toEqual(before.trips);
+    expect(after.trains).toEqual(before.trains);
+  });
+
+  it("leaves the other trains intact when one trip has a backwards clock", async () => {
+    const { trips } = await readGtfsTimetable(DIR, RENFE, "2026-10-05", 7);
+    const first = trips[0]!;
+    const broken = { ...first, stops: first.stops.map((s, i) => i === 1 ? { ...s, arr: 0 } : s) };
+    const build = (runs: typeof trips) => buildOperatorBundles("renfe", "fixture", runs, new Map());
+    expect(build([broken, ...trips])).toEqual(build(trips));
+  });
+
   it("parses quoted, padded CSV and times past midnight", () => {
     expect(parseCsvLine('a, "b, c" ,"d ""e"""')).toEqual(["a", "b, c", 'd "e"']);
     expect(gtfsMinutes("8:30:00")).toBe(510);
@@ -57,6 +128,11 @@ describe("GTFS reading", () => {
   it("keeps only the window asked for", async () => {
     expect(await readGtfs(DIR, RENFE, "2026-11-01", 7)).toEqual([]);
   });
+
+  it("keeps Renfe's regional trains between long-distance stations only", () => {
+    for (const f of ["MD", "REGIONAL", "REG.EXP."]) expect(RENFE.narrow?.(f)).toBe(true);
+    for (const f of ["AVE", "AVE INT", "ALVIA", "EUROMED", "Intercity", "AVANT"]) expect(RENFE.narrow?.(f)).toBe(false);
+  });
 });
 
 describe("Dutch operator", () => {
@@ -92,6 +168,7 @@ describe("Operator rules", () => {
     expect(DE.route(route({ route_type: "2", route_short_name: "ICE 1" }), "DB Fernverkehr AG")).toBe("ICE");
     expect(DE.route(route({ route_type: "2", route_short_name: "EC" }), "SBB")).toBe("EC");
     expect(DE.route(route({ route_type: "2", route_short_name: "D" }), "BahnTouristikExpress")).toBeNull();
+    for (const name of ["FLX", "FLX 10", "FLX10"]) expect(DE.route(route({ route_type: "2", route_short_name: name }), "FlixTrain")).toBeNull();
   });
 
   it("Italy keeps long-distance trains, regional ones only between their stations, and drops suburban lines", () => {

@@ -23,7 +23,7 @@ export interface CompactSnapshot {
   trains: CompactTrain[];
 }
 
-export type CompactTrain = [number, number, string, string, string, number, string];
+export type CompactTrain = [number, number, string, string, string, number, string, number?];
 
 /** One timetable row: the open format's train without its pass details. */
 export interface TimetableRow {
@@ -32,6 +32,7 @@ export interface TimetableRow {
   destination: string;
   depart: string;
   arrive: string;
+  arrivalDays?: number;
   trainNo: string;
   category?: string;
 }
@@ -71,7 +72,7 @@ export function encodeCompact(rows: TimetableRow[]): CompactSnapshot {
   const axes = indexer();
   const services = new Map<string, { row: CompactTrain; bits: boolean[] }>();
   for (const r of rows) {
-    const key = [r.origin, r.destination, r.depart, r.arrive, r.trainNo, r.category ?? ""].join("\u0000");
+    const key = [r.origin, r.destination, r.depart, r.arrive, r.trainNo, r.category ?? "", r.arrivalDays ?? ""].join("\u0000");
     let s = services.get(key);
     if (!s) {
       const row: CompactTrain = [
@@ -83,6 +84,7 @@ export function encodeCompact(rows: TimetableRow[]): CompactSnapshot {
         r.category ? axes.idx(r.category) : -1,
         "",
       ];
+      if (r.arrivalDays !== undefined) row.push(r.arrivalDays);
       s = { row, bits: new Array<boolean>(dates.length).fill(false) };
       services.set(key, s);
     }
@@ -122,6 +124,7 @@ export function decodeCompact(c: CompactSnapshot): TimetableRow[] {
         if (date === undefined) continue;
         const row: TimetableRow = { date, origin, destination, depart: dep, arrive: arr, trainNo: no };
         if (category !== undefined) row.category = category;
+        if (t[7] !== undefined) row.arrivalDays = t[7];
         out.push(row);
       }
     }
